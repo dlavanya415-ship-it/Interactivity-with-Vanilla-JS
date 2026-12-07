@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kestrel Goods — Order Operations Dashboard</title>
+    <meta
+      name="description"
+      content="Interactive Level 1 e-commerce orders dashboard built with pure HTML5, CSS3, and Vanilla JavaScript."
+    />
+    <meta property="og:title" content="Kestrel Goods — Order Operations Dashboard" />
+    <meta
+      property="og:description"
+      content="Interactive Level 1 e-commerce orders dashboard built with pure HTML5, CSS3, and Vanilla JavaScript."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <aside class="sidebar" aria-label="Workspace navigation">
+        <div class="sidebar-brand">
+          <a href="#top" class="brand-wordmark">Kestrel Goods</a>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Order views">
+          <p class="nav-group-label">Order Views</p>
+          <ul id="preset-nav" class="nav-list">
+            <li>
+              <button type="button" class="nav-item is-active" data-preset="all">
+                All Orders
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-preset="processing">
+                Needs Fulfillment
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-preset="high-value">
+                High Value ($300+)
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-preset="fulfilled">
+                Completed Orders
+              </button>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="sidebar-summary" id="sidebar-summary"></div>
+      </aside>
+
+      <div class="workspace">
+        <header class="topbar" id="top">
+          <div class="topbar-left">
+            <span class="breadcrumb-root">Operations</span>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <h1 class="topbar-title">Order Ledger</h1>
+          </div>
+          <div class="topbar-actions">
+            <button type="button" id="export-csv-btn" class="btn btn-primary">
+              Export CSV
+            </button>
+          </div>
+        </header>
+
+        <main class="main-content">
+          <section class="page-intro">
+            <div class="page-intro-text">
+              <h2 class="section-heading">E-Commerce Orders</h2>
+              <p class="section-subtitle">
+                Filter orders by customer, product, category, or fulfillment status. Summary metrics recalculate automatically.
+              </p>
+            </div>
+          </section>
+
+          <section class="kpi-grid" id="kpi-grid" aria-label="Filtered order summary metrics" aria-live="polite"></section>
+
+          <section class="filter-bar" aria-label="Order filters">
+            <div class="filter-controls-row">
+              <div class="search-field">
+                <label for="search-input" class="sr-only">Search orders</label>
+                <span class="search-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.3-4.3"></path>
+                  </svg>
+                </span>
+                <input
+                  id="search-input"
+                  type="search"
+                  class="search-input"
+                  placeholder="Search order ID, customer, product, or city..."
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="select-field">
+                <label for="category-select" class="field-label">Category</label>
+                <select id="category-select" class="select-input">
+                  <option value="all">All Categories</option>
+                </select>
+              </div>
+
+              <button type="button" id="reset-filters-btn" class="btn btn-secondary">
+                Reset Filters
+              </button>
+            </div>
+
+            <div class="status-filter-row">
+              <span class="field-label">Status</span>
+              <div id="status-filter-group" class="segmented-group" role="group" aria-label="Filter by order status"></div>
+            </div>
+          </section>
+
+          <section class="table-section" aria-label="Orders table">
+            <div class="table-toolbar">
+              <p id="results-summary" class="results-summary" aria-live="polite"></p>
+              <p id="sort-indicator" class="sort-summary"></p>
+            </div>
+
+            <div id="table-container" class="table-card">
+              <div class="table-scroll">
+                <table class="orders-table" id="orders-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">
+                        <button type="button" class="sort-btn" data-sort="id">
+                          <span>Order</span>
+                          <span class="sort-arrow" aria-hidden="true"></span>
+                        </button>
+                      </th>
+                      <th scope="col">
+                        <button type="button" class="sort-btn" data-sort="customer">
+                          <span>Customer</span>
+                          <span class="sort-arrow" aria-hidden="true"></span>
+                        </button>
+                      </th>
+                      <th scope="col">
+                        <button type="button" class="sort-btn" data-sort="product">
+                          <span>Primary Item</span>
+                          <span class="sort-arrow" aria-hidden="true"></span>
+                        </button>
+                      </th>
+                      <th scope="col">
+                        <button type="button" class="sort-btn" data-sort="category">
+                          <span>Category</span>
+                          <span class="sort-arrow" aria-hidden="true"></span>
+                        </button>
+                      </th>
+                      <th scope="col">
+                        <button type="button" class="sort-btn" data-sort="date">
+                          <span>Order Date</span>
+                          <span class="sort-arrow" aria-hidden="true"></span>
+                        </button>
+                      </th>
+                      <th scope="col" class="col-numeric">
+                        <button type="button" class="sort-btn sort-btn-right" data-sort="items">
+                          <span>Units</span>
+                          <span class="sort-arrow" aria-hidden="true"></span>
+                        </button>
+                      </th>
+                      <th scope="col" class="col-numeric">
+                        <button type="button" class="sort-btn sort-btn-right" data-sort="total">
+                          <span>Total</span>
+                          <span class="sort-arrow" aria-hidden="true"></span>
+                        </button>
+                      </th>
+                      <th scope="col">
+                        <button type="button" class="sort-btn" data-sort="status">
+                          <span>Status</span>
+                          <span class="sort-arrow" aria-hidden="true"></span>
+                        </button>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody id="orders-tbody"></tbody>
+                </table>
+              </div>
+              <div id="empty-state" class="empty-state" hidden></div>
+            </div>
+
+            <div id="mobile-cards" class="mobile-orders-list" aria-label="Orders list"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+    <aside
+      id="order-drawer"
+      class="order-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="drawer-title"
+      hidden
+    >
+      <div class="drawer-header">
+        <div>
+          <p class="drawer-kicker">Order Details</p>
+          <h3 id="drawer-title" class="drawer-title"></h3>
+        </div>
+        <button type="button" id="drawer-close-btn" class="btn btn-secondary" aria-label="Close order details">
+          Close
+        </button>
+      </div>
+      <div id="drawer-body" class="drawer-body"></div>
+    </aside>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
